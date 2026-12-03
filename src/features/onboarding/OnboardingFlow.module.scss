@@ -1,0 +1,45 @@
+@use '@/styles/tokens' as tokens;
+
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 100dvh;
+  padding: tokens.$spacing-lg;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: tokens.$spacing-md;
+
+  width: 100%;
+  max-width: 480px;
+}
+
+.progress {
+  color: tokens.$color-text-secondary;
+  font-size: tokens.$font-size-sm;
+  font-weight: 500;
+}
+
+.card {
+  width: 100%;
+  padding: tokens.$spacing-xl;
+
+  background-color: tokens.$color-surface;
+  border-radius: tokens.$radius-lg;
+
+  @media (max-width: tokens.$breakpoint-sm) {
+    padding: tokens.$spacing-lg;
+  }
+}
+
+.title {
+  margin-bottom: tokens.$spacing-lg;
+
+  font-size: tokens.$font-size-xl;
+  font-weight: 600;
+}

@@ -1,21 +1,7 @@
-import { Button } from '@/components/Button';
-import { FormField } from '@/components/FormField';
-import { TextInput } from '@/components/TextInput';
+import { OnboardingFlow } from '@/features/onboarding';
 
 function App() {
-  return (
-    <main style={{ maxWidth: 480, margin: '48px auto', padding: 24 }}>
-      <FormField label="First name">
-        {(props) => <TextInput {...props} placeholder="John" />}
-      </FormField>
-
-      <FormField label="Corporation number" error="Invalid corporation number">
-        {(props) => <TextInput {...props} />}
-      </FormField>
-
-      <Button>Submit</Button>
-    </main>
-  );
+  return <OnboardingFlow />;
 }
 
 export default App;
