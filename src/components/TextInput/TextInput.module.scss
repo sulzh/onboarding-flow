@@ -1,0 +1,36 @@
+@use '@/styles/tokens' as tokens;
+
+.input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px;
+
+  border: 1px solid tokens.$color-border;
+  border-radius: tokens.$radius-md;
+
+  background-color: tokens.$color-surface;
+  color: tokens.$color-text;
+
+  transition: border-color tokens.$transition-fast;
+
+  &::placeholder {
+    color: tokens.$color-text-secondary;
+  }
+
+  &:focus {
+    border-color: tokens.$color-primary;
+    outline: 2px solid tokens.$color-primary;
+    outline-offset: 1px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: tokens.$color-error;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

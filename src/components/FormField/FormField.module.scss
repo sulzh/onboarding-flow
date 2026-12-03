@@ -1,0 +1,18 @@
+@use '@/styles/tokens' as tokens;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$spacing-sm;
+  min-width: 0;
+}
+
+.label {
+  font-size: tokens.$font-size-sm;
+  font-weight: 500;
+}
+
+.error {
+  color: tokens.$color-error;
+  font-size: tokens.$font-size-sm;
+}

@@ -1,0 +1,34 @@
+@use '@/styles/tokens' as tokens;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: tokens.$spacing-sm;
+
+  min-height: 44px;
+  padding: 12px 24px;
+
+  border: none;
+  border-radius: tokens.$radius-md;
+
+  background-color: tokens.$color-primary;
+  color: tokens.$color-surface;
+
+  font-weight: 500;
+
+  transition: opacity tokens.$transition-fast;
+
+  &:hover:not(:disabled) {
+    opacity: 0.85;
+  }
+
+  &:focus-visible {
+    outline: 2px solid tokens.$color-primary;
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}

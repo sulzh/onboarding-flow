@@ -1,0 +1,16 @@
+@use 'tokens' as *;
+@use 'reset';
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: $font-family;
+  font-size: $font-size-base;
+  line-height: 1.5;
+  color: $color-text;
+  background-color: $color-background;
+}
+
+#root {
+  min-height: 100vh;
+}
