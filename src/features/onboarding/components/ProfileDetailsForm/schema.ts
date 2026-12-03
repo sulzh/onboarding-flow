@@ -11,7 +11,7 @@ const phoneSchema = z
     return phone?.country === 'CA' && phone.isValid();
   }, 'Enter a valid Canadian phone number');
 
-export const onboardingSchema = z.object({
+export const profileDetailsSchema = z.object({
   firstName: z
     .string()
     .trim()
@@ -32,4 +32,4 @@ export const onboardingSchema = z.object({
     .regex(/^\d{9}$/, 'Corporation number must contain 9 digits'),
 });
 
-export type ProfileDetailsFromValues = z.infer<typeof onboardingSchema>;
+export type ProfileDetailsFormValues = z.infer<typeof profileDetailsSchema>;

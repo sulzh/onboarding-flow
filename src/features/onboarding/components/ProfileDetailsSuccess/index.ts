@@ -1,0 +1,1 @@
+export { ProfileDetailsSuccess } from './ProfileDetailsSuccess';

@@ -19,3 +19,29 @@
 .submitButton {
   width: 100%;
 }
+
+.validationStatus {
+  color: tokens.$color-text-secondary;
+  font-size: tokens.$font-size-sm;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$spacing-lg;
+
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.formError {
+  color: tokens.$color-error;
+  font-size: tokens.$font-size-sm;
+}
+
+.successMessage {
+  color: tokens.$color-success;
+  font-size: tokens.$font-size-sm;
+}
