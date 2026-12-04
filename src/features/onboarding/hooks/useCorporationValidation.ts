@@ -9,23 +9,29 @@ type ValidationResult =
   | { status: 'error'; message: string }
   | { status: 'cancelled' };
 
+type ActiveValidation = {
+  number: string;
+  promise: Promise<ValidationResult>;
+};
+
 export function useCorporationValidation() {
   const queryClient = useQueryClient();
 
   const [isValidating, setIsValidating] = useState(false);
 
   const requestIdRef = useRef(0);
-  const activeNumberRef = useRef<string | null>(null);
+  const activeValidationRef = useRef<ActiveValidation | null>(null);
 
   const cancelRequest = useCallback(() => {
     requestIdRef.current += 1;
 
-    const activeNumber = activeNumberRef.current;
-    activeNumberRef.current = null;
+    const activeValidation = activeValidationRef.current;
 
-    if (activeNumber !== null) {
+    activeValidationRef.current = null;
+
+    if (activeValidation) {
       void queryClient.cancelQueries({
-        queryKey: corporationValidationOptions(activeNumber).queryKey,
+        queryKey: corporationValidationOptions(activeValidation.number).queryKey,
         exact: true,
       });
     }
@@ -40,46 +46,59 @@ export function useCorporationValidation() {
     return cancelRequest;
   }, [cancelRequest]);
 
-  const validate = async (number: string): Promise<ValidationResult> => {
-    if (activeNumberRef.current !== number) {
-      cancelRequest();
+  const validate = (number: string): Promise<ValidationResult> => {
+    const activeValidation = activeValidationRef.current;
+
+    // Reuse an ongoing validation for the same number.
+    if (activeValidation?.number === number) {
+      return activeValidation.promise;
     }
+
+    cancelRequest();
 
     const requestId = ++requestIdRef.current;
 
-    activeNumberRef.current = number;
     setIsValidating(true);
 
-    try {
-      const response = await queryClient.fetchQuery(corporationValidationOptions(number));
+    const promise = (async (): Promise<ValidationResult> => {
+      try {
+        const response = await queryClient.fetchQuery(corporationValidationOptions(number));
 
-      if (requestId !== requestIdRef.current) {
-        return { status: 'cancelled' };
-      }
+        if (requestId !== requestIdRef.current) {
+          return { status: 'cancelled' };
+        }
 
-      if (!response.valid) {
+        if (!response.valid) {
+          return {
+            status: 'invalid',
+            message: response.message,
+          };
+        }
+
+        return { status: 'valid' };
+      } catch {
+        if (requestId !== requestIdRef.current) {
+          return { status: 'cancelled' };
+        }
+
         return {
-          status: 'invalid',
-          message: response.message,
+          status: 'error',
+          message: 'Unable to validate corporation number. Please try again.',
         };
+      } finally {
+        if (requestId === requestIdRef.current) {
+          activeValidationRef.current = null;
+          setIsValidating(false);
+        }
       }
+    })();
 
-      return { status: 'valid' };
-    } catch {
-      if (requestId !== requestIdRef.current) {
-        return { status: 'cancelled' };
-      }
+    activeValidationRef.current = {
+      number,
+      promise,
+    };
 
-      return {
-        status: 'error',
-        message: 'Unable to validate corporation number. Please try again.',
-      };
-    } finally {
-      if (requestId === requestIdRef.current) {
-        activeNumberRef.current = null;
-        setIsValidating(false);
-      }
-    }
+    return promise;
   };
 
   return {
