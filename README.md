@@ -1,5 +1,7 @@
 # Onboarding Flow
 
+[![CI](https://github.com/sulzh/onboarding-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/sulzh/onboarding-flow/actions/workflows/ci.yml)
+
 A responsive onboarding application for collecting and validating
 personal and business information.
 
@@ -7,38 +9,33 @@ Built with React and TypeScript, with a focus on maintainability,
 type safety, accessibility, reliable asynchronous validation,
 and automated testing.
 
-## Live Demo
-
-https://onboarding-flow.a-sulzhyk.workers.dev/
+**[Live Demo](https://onboarding-flow.a-sulzhyk.workers.dev/)**
 
 ## Features
 
-- Responsive onboarding form.
+- Responsive and accessible onboarding form.
 - Schema-based client-side validation.
 - Canadian phone number validation.
 - Asynchronous corporation number verification.
 - Request cancellation and in-flight request deduplication.
 - Protection against stale validation responses.
-- Loading, validation, and submission error states.
+- Loading and error states.
 - Duplicate submission prevention.
 - Submission confirmation with a summary of provided details.
-- Accessible form controls and validation feedback.
 
 ## Tech Stack
 
-| Category          | Technologies                       |
-| ----------------- | ---------------------------------- |
-| Core              | React, TypeScript                  |
-| Build tooling     | Vite                               |
-| Form management   | React Hook Form                    |
-| Schema validation | Zod                                |
-| Phone validation  | libphonenumber-js                  |
-| Server state      | TanStack Query                     |
-| Styling           | SCSS Modules                       |
-| Testing           | Vitest, React Testing Library, MSW |
-| Code quality      | ESLint, Prettier, Husky            |
-| CI                | GitHub Actions                     |
-| Deployment        | Cloudflare Workers                 |
+| Category        | Technologies                       |
+| --------------- | ---------------------------------- |
+| Core            | React, TypeScript                  |
+| Build tooling   | Vite                               |
+| Form management | React Hook Form                    |
+| Validation      | Zod, libphonenumber-js             |
+| Server state    | TanStack Query                     |
+| Styling         | SCSS Modules                       |
+| Testing         | Vitest, React Testing Library, MSW |
+| Code quality    | ESLint, Prettier, Husky            |
+| CI/CD           | GitHub Actions, Cloudflare Workers |
 
 ## Getting Started
 
@@ -57,20 +54,18 @@ npm ci
 
 ### Environment Variables
 
-Create a local environment file:
-
 ```bash
 cp .env.example .env.local
 ```
 
-Configure the API base URL:
+Configure the API base URL provided with the assignment:
 
 ```env
-VITE_API_BASE_URL=<your-api-base-url>
+VITE_API_BASE_URL=<api-base-url>
 ```
 
-The API URL is intentionally omitted from the repository.
-A separate environment configuration is provided for automated tests.
+Automated tests use a separate environment configuration
+and mocked API responses.
 
 ### Development
 
@@ -78,8 +73,7 @@ A separate environment configuration is provided for automated tests.
 npm run dev
 ```
 
-The application will be available at `http://localhost:5173`
-by default.
+The application is available at `http://localhost:5173` by default.
 
 ## Available Scripts
 
@@ -98,9 +92,6 @@ by default.
 | `npm run check`         | Run all quality checks         |
 
 ## Project Structure
-
-The application follows a feature-oriented architecture,
-with shared UI components and a dedicated API layer.
 
 ```text
 src/
@@ -126,74 +117,82 @@ src/
 └── main.tsx
 ```
 
-### Architecture
+The application follows a feature-oriented architecture:
 
-- `api/` — HTTP client, API contracts, response validation,
-  and query configuration.
+- `api/` — HTTP client, API contracts, runtime response
+  validation, and query configuration.
 - `components/` — reusable, domain-independent UI components.
-- `features/` — feature-specific components, business logic,
-  form schemas, and hooks.
+- `features/` — feature-specific components, form schemas,
+  and hooks.
 - `lib/` — shared library configuration.
 - `styles/` — global styles and design tokens.
 - `test/` — shared testing utilities, fixtures, and API mocks.
 
-## Implementation Details
+## Architecture and Design Decisions
 
-### Form Validation
+### Form and Server State
 
-React Hook Form manages form state, while Zod defines
+React Hook Form manages local form state, while Zod defines
 validation rules and inferred TypeScript types.
+
+TanStack Query manages asynchronous queries and mutations.
+Feature-specific hooks coordinate server interactions with
+the form.
+
+This separation avoids introducing unnecessary global
+client-side state management.
+
+### Validation Strategy
 
 Fields are validated on blur and again on submission.
 
-Phone number validation uses libphonenumber-js to ensure
-that the provided number is a valid Canadian phone number,
-rather than relying solely on the +1 country calling code.
+Phone number validation uses libphonenumber-js to distinguish
+valid Canadian phone numbers from other numbers sharing
+the +1 country calling code.
 
-### Asynchronous Corporation Number Validation
+Corporation numbers are validated locally before making
+an API request.
 
-Corporation number verification is implemented as a separate
-asynchronous validation flow using TanStack Query.
+### Asynchronous Validation
 
-The implementation handles:
+Corporation number verification handles several concurrency
+and reliability concerns:
 
-- Local format validation before making an API request.
-- Verification on field blur and form submission.
-- Cancellation of outdated requests when the input changes.
-- Reuse of an active validation promise when blur and
-  submission trigger verification of the same value.
-- Protection against stale responses updating the current
+- Outdated requests are cancelled when the input changes.
+- Overlapping blur and submission events reuse the same
+  in-flight validation promise for an identical value.
+- Stale responses are prevented from updating the current
   form state.
-- Distinction between invalid corporation numbers and
-  request failures.
+- Invalid corporation numbers are distinguished from
+  network and request failures.
 
-Form submission proceeds only after both synchronous
-and asynchronous validation succeed.
+Submission proceeds only after both synchronous and
+asynchronous validation succeed.
 
-### API Layer
+### API Layer and Error Handling
 
-The API layer separates HTTP communication from UI and
-feature-specific logic.
+A shared HTTP client centralizes request execution and
+HTTP error handling.
 
-A shared HTTP client handles request execution and HTTP errors.
-Zod validates corporation verification responses at runtime,
-providing additional protection against unexpected API responses.
-
-TanStack Query manages asynchronous queries and mutations,
-while feature-specific hooks coordinate their interaction
-with the form.
-
-### Submission Flow
+API communication is separated from UI components, and
+corporation verification responses are validated at runtime
+using Zod.
 
 During submission, form controls are disabled to prevent
-duplicate requests and changes to the submitted values.
+duplicate requests. Failed submissions preserve the entered
+information and display an error message.
 
-If submission fails, the entered information is preserved
-and an error message is displayed.
+Successful submissions display a confirmation screen with
+a summary of the submitted details.
 
-After a successful submission, the form is replaced with
-a confirmation screen containing a summary of the submitted
-information.
+### Scope and Extensibility
+
+The current implementation covers the first onboarding step.
+
+The onboarding flow and profile details form are separated
+to accommodate additional steps without introducing a
+multi-step state machine or navigation logic before those
+requirements are defined.
 
 ## Testing
 
@@ -202,38 +201,28 @@ with an emphasis on observable application behavior.
 
 ### Unit Tests
 
-Cover validation rules, including:
-
-- Required fields.
-- Name length constraints.
+- Required fields and name length constraints.
 - Canadian phone number validation.
 - Corporation number format validation.
 
 ### Integration Tests
 
-React Testing Library and MSW are used to verify complete
-user interactions and API communication.
-
-Covered scenarios include:
-
 - Form rendering and validation feedback.
-- Successful form submission.
+- Successful submission and request payload verification.
 - Invalid corporation numbers.
 - Network and server errors.
-- Loading states.
-- Request cancellation.
+- Loading states and request cancellation.
 - Duplicate submission prevention.
-- Submitted request payload.
 - Keyboard submission.
 - Accessible validation feedback and focus management.
 
 MSW intercepts HTTP requests at the network level, allowing
-the application to exercise its actual API integration logic
-without depending on an external service.
+integration tests to exercise the actual API communication
+and validation logic without depending on an external service.
 
 ### Coverage
 
-The project enforces the following minimum coverage thresholds:
+The following minimum coverage thresholds are enforced:
 
 | Metric     | Minimum |
 | ---------- | ------: |
@@ -242,84 +231,28 @@ The project enforces the following minimum coverage thresholds:
 | Functions  |     90% |
 | Lines      |     90% |
 
-Run the coverage report:
-
 ```bash
 npm run test:coverage
 ```
 
-An interactive HTML coverage report is generated in
-`coverage/index.html`.
+The HTML coverage report is generated at `coverage/index.html`.
 
-## Code Quality and CI
+## Code Quality and CI/CD
 
-Husky runs automated quality checks before each Git commit:
+A shared quality-check command runs formatting checks,
+ESLint, TypeScript checks, automated tests, and coverage
+threshold validation:
 
-- Prettier formatting checks.
-- ESLint.
-- TypeScript type checking.
-- Automated tests.
-- Coverage threshold validation.
+```bash
+npm run check
+```
 
-The same checks are executed independently by GitHub Actions,
-followed by a production build.
+Husky executes these checks before each Git commit.
 
-This ensures consistent quality checks across local development
-and continuous integration.
-
-## Deployment
+GitHub Actions independently runs the same checks and
+verifies the production build.
 
 The application is deployed to Cloudflare Workers using
-Static Assets.
-
-Cloudflare is connected to the GitHub repository and
-automatically builds and deploys changes to the production branch.
-
-Build-time environment variables are configured separately
-in Cloudflare.
-
-## Design Decisions and Trade-offs
-
-### Feature-Oriented Architecture
-
-Feature-specific logic is colocated within the onboarding
-feature, while reusable UI components and API communication
-remain separate.
-
-This keeps responsibilities clear and allows the application
-to grow without introducing unnecessary abstractions.
-
-### Local Form State and Server State
-
-React Hook Form manages local form state, while TanStack Query
-handles asynchronous server interactions.
-
-A global client-side state management library is unnecessary
-for the current scope.
-
-### Asynchronous Validation
-
-Explicit request cancellation and in-flight promise reuse
-ensure that overlapping blur and submission events do not
-produce conflicting validation results.
-
-This also prevents outdated API responses from affecting
-the currently entered corporation number.
-
-### Integration-First Testing
-
-Integration tests focus on user-visible behavior rather than
-internal implementation details.
-
-This provides confidence in the interaction between form
-management, validation, API communication, and UI states,
-while allowing individual components to be refactored.
-
-### Scope and Extensibility
-
-The current implementation covers the first onboarding step.
-
-The onboarding flow and profile details form are separated
-to support additional steps in the future, without introducing
-a multi-step state machine or navigation logic before those
-requirements are defined.
+Static Assets, with automatic deployments from the
+production branch and separately configured build-time
+environment variables.
