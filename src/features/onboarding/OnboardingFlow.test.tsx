@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, fireEvent } from '@testing-library/react';
 import { http, HttpResponse, delay } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 // Utils
@@ -108,6 +108,8 @@ describe('OnboardingFlow', () => {
     expect(screen.getByText('Last name is required')).toBeInTheDocument();
     expect(screen.getByText('Phone number is required')).toBeInTheDocument();
     expect(screen.getByText('Corporation number is required')).toBeInTheDocument();
+
+    expect(screen.getByRole('textbox', { name: /first name/i })).toHaveFocus();
 
     expect(validateRequest).not.toHaveBeenCalled();
     expect(submitRequest).not.toHaveBeenCalled();
@@ -432,5 +434,136 @@ describe('OnboardingFlow', () => {
     } finally {
       resolveFirstRequest();
     }
+  });
+
+  it('prevents concurrent submissions within the same event loop tick', async () => {
+    const submitSpy = vi.fn();
+
+    server.use(
+      http.post(`${API_BASE_URL}/profile-details`, async ({ request }) => {
+        submitSpy(await request.json());
+
+        await delay(300);
+
+        return new HttpResponse(null, { status: 200 });
+      }),
+    );
+
+    const { user } = renderWithProviders(<OnboardingFlow />);
+
+    await fillForm(user);
+
+    const form = getSubmitButton().closest('form')!;
+
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+
+    await screen.findByRole('heading', {
+      name: /profile details submitted/i,
+    });
+
+    expect(submitSpy).toHaveBeenCalledTimes(1);
+    expect(submitSpy).toHaveBeenCalledWith(validProfileDetails);
+  });
+
+  it('does not initiate API requests after the form is unmounted', async () => {
+    const validationSpy = vi.fn();
+    const submitSpy = vi.fn();
+
+    server.use(
+      http.get(`${API_BASE_URL}/corporation-number/:number`, ({ params }) => {
+        validationSpy();
+
+        return HttpResponse.json({
+          corporationNumber: params.number,
+          valid: true,
+        });
+      }),
+
+      http.post(`${API_BASE_URL}/profile-details`, () => {
+        submitSpy();
+
+        return new HttpResponse(null, { status: 200 });
+      }),
+    );
+
+    const { user, unmount } = renderWithProviders(<OnboardingFlow />);
+
+    await fillForm(user);
+
+    const form = getSubmitButton().closest('form')!;
+
+    fireEvent.submit(form);
+    unmount();
+
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    expect(validationSpy).not.toHaveBeenCalled();
+    expect(submitSpy).not.toHaveBeenCalled();
+  });
+
+  it('aborts an in-flight submission when the form is unmounted', async () => {
+    const submitSpy = vi.fn();
+    const abortSpy = vi.fn();
+
+    server.use(
+      http.post(`${API_BASE_URL}/profile-details`, async ({ request }) => {
+        request.signal.addEventListener('abort', abortSpy, {
+          once: true,
+        });
+
+        submitSpy();
+
+        await delay(500);
+
+        return new HttpResponse(null, { status: 200 });
+      }),
+    );
+
+    const { user, unmount } = renderWithProviders(<OnboardingFlow />);
+
+    await fillForm(user);
+    await user.click(getSubmitButton());
+
+    await waitFor(() => {
+      expect(submitSpy).toHaveBeenCalledTimes(1);
+    });
+
+    unmount();
+
+    await waitFor(() => {
+      expect(abortSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('rejects a validation response for a different corporation number', async () => {
+    const submitSpy = vi.fn();
+
+    server.use(
+      http.get(`${API_BASE_URL}/corporation-number/:number`, () => {
+        return HttpResponse.json({
+          valid: true,
+          corporationNumber: '987654321',
+        });
+      }),
+
+      http.post(`${API_BASE_URL}/profile-details`, () => {
+        submitSpy();
+
+        return new HttpResponse(null, { status: 200 });
+      }),
+    );
+
+    const { user } = renderWithProviders(<OnboardingFlow />);
+
+    await fillForm(user);
+    await user.click(getSubmitButton());
+
+    expect(
+      await screen.findByText('Unable to validate corporation number. Please try again.'),
+    ).toBeInTheDocument();
+
+    expect(submitSpy).not.toHaveBeenCalled();
   });
 });

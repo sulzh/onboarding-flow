@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ApiError } from './errors';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const REQUEST_TIMEOUT_MS = 15_000;
 
 const apiErrorSchema = z.object({
   message: z.string(),
@@ -26,12 +27,33 @@ async function createApiError(response: Response): Promise<ApiError> {
   );
 }
 
-export async function apiRequest(path: string, options?: RequestInit): Promise<Response> {
-  const response = await fetch(getApiUrl(path), options);
+export async function apiRequest<T>(
+  path: string,
+  parseResponse: (response: Response) => T | Promise<T>,
+  options?: RequestInit,
+): Promise<T> {
+  const timeoutController = new AbortController();
 
-  if (!response.ok) {
-    throw await createApiError(response);
+  const timeoutId = setTimeout(() => {
+    timeoutController.abort(new DOMException('Request timed out', 'TimeoutError'));
+  }, REQUEST_TIMEOUT_MS);
+
+  const signal = options?.signal
+    ? AbortSignal.any([options.signal, timeoutController.signal])
+    : timeoutController.signal;
+
+  try {
+    const response = await fetch(getApiUrl(path), {
+      ...options,
+      signal,
+    });
+
+    if (!response.ok) {
+      throw await createApiError(response);
+    }
+
+    return await parseResponse(response);
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  return response;
 }

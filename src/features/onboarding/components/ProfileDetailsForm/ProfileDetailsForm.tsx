@@ -1,5 +1,6 @@
+import { useEffect, useRef, type FormEvent } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, type SubmitHandler } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 // Components
 import { Button } from '@/components/Button';
 import { FormField } from '@/components/FormField';
@@ -38,6 +39,19 @@ export function ProfileDetailsForm({ onSuccess }: ProfileDetailsFormProps) {
     },
   });
 
+  const submissionLockRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const submissionControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+
+    return () => {
+      isMountedRef.current = false;
+      submissionControllerRef.current?.abort();
+    };
+  }, []);
+
   const {
     validate: validateCorporation,
     cancelValidation,
@@ -47,9 +61,17 @@ export function ProfileDetailsForm({ onSuccess }: ProfileDetailsFormProps) {
   const { mutateAsync: submitProfile } = useSubmitProfileDetails();
 
   const validateCorporationField = async (number: string): Promise<boolean> => {
+    if (!isMountedRef.current) {
+      return false;
+    }
+
     const result = await validateCorporation(number);
 
-    if (result.status === 'cancelled' || getValues('corporationNumber') !== number) {
+    if (
+      !isMountedRef.current ||
+      result.status === 'cancelled' ||
+      getValues('corporationNumber') !== number
+    ) {
       return false;
     }
 
@@ -66,6 +88,9 @@ export function ProfileDetailsForm({ onSuccess }: ProfileDetailsFormProps) {
     return false;
   };
 
+  const firstNameField = register('firstName');
+  const lastNameField = register('lastName');
+  const phoneField = register('phone');
   const corporationField = register('corporationNumber');
 
   const handleCorporationBlur = async (event: React.FocusEvent<HTMLInputElement>) => {
@@ -73,9 +98,13 @@ export function ProfileDetailsForm({ onSuccess }: ProfileDetailsFormProps) {
 
     await corporationField.onBlur(event);
 
+    if (!isMountedRef.current) {
+      return;
+    }
+
     const isValid = await trigger('corporationNumber');
 
-    if (!isValid || getValues('corporationNumber') !== number) {
+    if (!isMountedRef.current || !isValid || getValues('corporationNumber') !== number) {
       return;
     }
 
@@ -89,18 +118,26 @@ export function ProfileDetailsForm({ onSuccess }: ProfileDetailsFormProps) {
     void corporationField.onChange(event);
   };
 
-  const onSubmit: SubmitHandler<ProfileDetailsFormValues> = async (values) => {
+  const onSubmit = async (values: ProfileDetailsFormValues, signal: AbortSignal): Promise<void> => {
+    if (!isMountedRef.current || signal.aborted) {
+      return;
+    }
+
     clearErrors('root');
 
     const isCorporationValid = await validateCorporationField(values.corporationNumber);
 
-    if (!isCorporationValid) {
+    if (!isCorporationValid || !isMountedRef.current || signal.aborted) {
       return;
     }
 
     try {
-      await submitProfile(values);
+      await submitProfile({ values, signal });
     } catch (error) {
+      if (!isMountedRef.current || signal.aborted) {
+        return;
+      }
+
       setError('root.server', {
         type: 'server',
         message:
@@ -112,33 +149,47 @@ export function ProfileDetailsForm({ onSuccess }: ProfileDetailsFormProps) {
       return;
     }
 
+    if (!isMountedRef.current || signal.aborted) {
+      return;
+    }
+
     onSuccess(values);
   };
 
+  const handleFormSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+
+    if (!isMountedRef.current || submissionLockRef.current) {
+      return;
+    }
+
+    submissionLockRef.current = true;
+
+    const controller = new AbortController();
+    submissionControllerRef.current = controller;
+
+    try {
+      await handleSubmit((values) => onSubmit(values, controller.signal))(event);
+    } finally {
+      submissionControllerRef.current = null;
+      submissionLockRef.current = false;
+    }
+  };
+
   return (
-    <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form className={styles.form} onSubmit={handleFormSubmit} noValidate>
       <div className={styles.nameFields}>
         <fieldset className={styles.fields} disabled={isSubmitting}>
           <FormField label="First name" error={errors.firstName?.message}>
             {(fieldProps) => (
-              <TextInput
-                {...register('firstName')}
-                {...fieldProps}
-                autoComplete="given-name"
-                required
-              />
+              <TextInput {...firstNameField} {...fieldProps} autoComplete="given-name" required />
             )}
           </FormField>
         </fieldset>
         <fieldset className={styles.fields} disabled={isSubmitting}>
           <FormField label="Last name" error={errors.lastName?.message}>
             {(fieldProps) => (
-              <TextInput
-                {...register('lastName')}
-                {...fieldProps}
-                autoComplete="family-name"
-                required
-              />
+              <TextInput {...lastNameField} {...fieldProps} autoComplete="family-name" required />
             )}
           </FormField>
         </fieldset>
@@ -147,7 +198,7 @@ export function ProfileDetailsForm({ onSuccess }: ProfileDetailsFormProps) {
         <FormField label="Phone number" error={errors.phone?.message}>
           {(fieldProps) => (
             <TextInput
-              {...register('phone')}
+              {...phoneField}
               {...fieldProps}
               type="tel"
               autoComplete="tel"

@@ -8,20 +8,27 @@ export async function validateCorporationNumber(
   number: string,
   signal?: AbortSignal,
 ): Promise<CorporationValidationResponse> {
-  const response = await apiRequest(`/corporation-number/${encodeURIComponent(number)}`, {
-    signal,
-  });
+  return apiRequest(
+    `/corporation-number/${encodeURIComponent(number)}`,
+    async (response) => {
+      const body: unknown = await response.json();
+      const result = corporationResponseSchema.parse(body);
 
-  const body: unknown = await response.json();
+      if (result.valid && result.corporationNumber !== number) {
+        throw new Error('Corporation validation response does not match the requested number');
+      }
 
-  return corporationResponseSchema.parse(body);
+      return result;
+    },
+    { signal },
+  );
 }
 
 export async function submitProfileDetails(
   values: ProfileDetailsRequest,
   signal?: AbortSignal,
 ): Promise<void> {
-  await apiRequest('/profile-details', {
+  await apiRequest('/profile-details', () => undefined, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
