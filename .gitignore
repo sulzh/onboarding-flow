@@ -12,6 +12,7 @@ dist
 dist-ssr
 *.local
 coverage/
+.wrangler/
 .husky/_/
 
 # Environment variables
