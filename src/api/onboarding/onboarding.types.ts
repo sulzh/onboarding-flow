@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-
+// Schemas
 import type { corporationResponseSchema } from './onboarding.schemas';
 
 export type CorporationValidationResponse = z.infer<typeof corporationResponseSchema>;

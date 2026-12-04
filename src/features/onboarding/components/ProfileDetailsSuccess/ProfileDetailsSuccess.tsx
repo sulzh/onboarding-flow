@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-
+// Types
 import type { ProfileDetailsRequest } from '@/api/onboarding';
-
+// Styles
 import styles from './ProfileDetailsSuccess.module.scss';
 
 type ProfileDetailsSuccessProps = {

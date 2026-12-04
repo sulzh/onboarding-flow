@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-
+// API
 import { corporationValidationOptions } from '@/api/onboarding';
 
 type ValidationResult =

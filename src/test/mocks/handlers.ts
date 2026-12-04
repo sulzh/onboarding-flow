@@ -1,10 +1,8 @@
 import { http, HttpResponse } from 'msw';
-
+// Fixtures
 import { validProfileDetails } from '../fixtures/profileDetails';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-console.log('[MSW] API base URL:', API_BASE_URL);
 
 export const handlers = [
   http.get(`${API_BASE_URL}/corporation-number/:number`, ({ params }) => {
@@ -25,9 +23,7 @@ export const handlers = [
     });
   }),
 
-  http.post(`${API_BASE_URL}/profile-details`, async ({ request }) => {
-    console.log('[MSW] POST profile-details:', await request.json());
-
+  http.post(`${API_BASE_URL}/profile-details`, async () => {
     return new HttpResponse(null, {
       status: 200,
     });

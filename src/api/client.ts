@@ -1,5 +1,5 @@
 import { z } from 'zod';
-
+// Lib
 import { ApiError } from './errors';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;

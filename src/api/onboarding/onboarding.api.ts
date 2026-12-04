@@ -1,6 +1,7 @@
 import { apiRequest } from '../client';
-
+// Schemas
 import { corporationResponseSchema } from './onboarding.schemas';
+// Types
 import type { CorporationValidationResponse, ProfileDetailsRequest } from './onboarding.types';
 
 export async function validateCorporationNumber(

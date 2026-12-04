@@ -1,10 +1,10 @@
 import { useState } from 'react';
-
+// Types
 import type { ProfileDetailsRequest } from '@/api/onboarding';
-
+// Components
 import { ProfileDetailsForm } from './components/ProfileDetailsForm';
 import { ProfileDetailsSuccess } from './components/ProfileDetailsSuccess';
-
+// Styles
 import styles from './OnboardingFlow.module.scss';
 
 export function OnboardingFlow() {

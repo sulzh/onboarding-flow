@@ -1,11 +1,14 @@
 import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse, delay } from 'msw';
-import type { UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { ProfileDetailsRequest } from '@/api/onboarding';
+// Utils
 import { server } from '@/test/mocks/server';
 import { validProfileDetails } from '@/test/fixtures/profileDetails';
 import { renderWithProviders } from '@/test/render';
+// Types
+import type { ProfileDetailsRequest } from '@/api/onboarding';
+import type { UserEvent } from '@testing-library/user-event';
+// Components
 import { OnboardingFlow } from './OnboardingFlow';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;

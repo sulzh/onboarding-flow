@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 coverage/
+.husky/_/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.test
 
 # Editor directories and files
 .vscode/*

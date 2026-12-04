@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-
+// API
 import { validateCorporationNumber } from './onboarding.api';
 
 export function corporationValidationOptions(number: string) {

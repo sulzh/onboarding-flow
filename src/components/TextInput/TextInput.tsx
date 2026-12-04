@@ -1,5 +1,4 @@
 import type { ComponentPropsWithRef } from 'react';
-
 // Styles
 import styles from './TextInput.module.scss';
 

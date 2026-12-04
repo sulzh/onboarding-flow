@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-
+// Fixtures
 import { validProfileDetails } from '@/test/fixtures/profileDetails';
-
+// Schema
 import { profileDetailsSchema } from './schema';
 
 describe('profileDetailsSchema', () => {
