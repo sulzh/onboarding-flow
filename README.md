@@ -26,19 +26,19 @@ https://onboarding-flow.a-sulzhyk.workers.dev/
 
 ## Tech Stack
 
-| Category | Technologies |
-| --- | --- |
-| Core | React, TypeScript |
-| Build tooling | Vite |
-| Form management | React Hook Form |
-| Schema validation | Zod |
-| Phone validation | libphonenumber-js |
-| Server state | TanStack Query |
-| Styling | SCSS Modules |
-| Testing | Vitest, React Testing Library, MSW |
-| Code quality | ESLint, Prettier, Husky |
-| CI | GitHub Actions |
-| Deployment | Cloudflare Workers |
+| Category          | Technologies                       |
+| ----------------- | ---------------------------------- |
+| Core              | React, TypeScript                  |
+| Build tooling     | Vite                               |
+| Form management   | React Hook Form                    |
+| Schema validation | Zod                                |
+| Phone validation  | libphonenumber-js                  |
+| Server state      | TanStack Query                     |
+| Styling           | SCSS Modules                       |
+| Testing           | Vitest, React Testing Library, MSW |
+| Code quality      | ESLint, Prettier, Husky            |
+| CI                | GitHub Actions                     |
+| Deployment        | Cloudflare Workers                 |
 
 ## Getting Started
 
@@ -83,19 +83,19 @@ by default.
 
 ## Available Scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm run preview` | Preview the production build |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format project files |
-| `npm run format:check` | Check code formatting |
-| `npm run typecheck` | Run TypeScript checks |
-| `npm run test` | Run automated tests |
-| `npm run test:watch` | Run tests in watch mode |
+| Command                 | Description                    |
+| ----------------------- | ------------------------------ |
+| `npm run dev`           | Start the development server   |
+| `npm run build`         | Create a production build      |
+| `npm run preview`       | Preview the production build   |
+| `npm run lint`          | Run ESLint                     |
+| `npm run format`        | Format project files           |
+| `npm run format:check`  | Check code formatting          |
+| `npm run typecheck`     | Run TypeScript checks          |
+| `npm run test`          | Run automated tests            |
+| `npm run test:watch`    | Run tests in watch mode        |
 | `npm run test:coverage` | Generate and validate coverage |
-| `npm run check` | Run all quality checks |
+| `npm run check`         | Run all quality checks         |
 
 ## Project Structure
 
@@ -235,12 +235,12 @@ without depending on an external service.
 
 The project enforces the following minimum coverage thresholds:
 
-| Metric | Minimum |
-| --- | ---: |
-| Statements | 90% |
-| Branches | 85% |
-| Functions | 90% |
-| Lines | 90% |
+| Metric     | Minimum |
+| ---------- | ------: |
+| Statements |     90% |
+| Branches   |     85% |
+| Functions  |     90% |
+| Lines      |     90% |
 
 Run the coverage report:
 
